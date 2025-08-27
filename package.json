@@ -1,0 +1,44 @@
+{
+  "name": "n8n-instagram-video-rewriter",
+  "version": "1.0.0",
+  "description": "Instagram video content rewriter workflow for n8n with AI-powered text rewriting and video generation",
+  "main": "sync-to-n8n.js",
+  "scripts": {
+    "setup": "chmod +x *.sh && ./setup-n8n-integration.sh",
+    "sync": "node sync-to-n8n.js sync-all --update",
+    "sync-force": "node sync-to-n8n.js sync-all --force",
+    "watch": "node sync-to-n8n.js watch",
+    "test": "node sync-to-n8n.js test",
+    "start-watch": "./start-sync-watch.sh",
+    "deploy": "./quick-deploy.sh install"
+  },
+  "keywords": [
+    "n8n",
+    "instagram",
+    "ai",
+    "automation",
+    "video",
+    "content",
+    "rewriting",
+    "openai",
+    "workflow"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "node-fetch": "^3.3.2",
+    "chokidar": "^3.5.3"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-username/n8n-instagram-workflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/n8n-instagram-workflow/issues"
+  },
+  "homepage": "https://github.com/your-username/n8n-instagram-workflow#readme"
+}

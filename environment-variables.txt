@@ -1,0 +1,30 @@
+# 環境變數配置指南
+
+## Instagram API 配置
+INSTAGRAM_ACCESS_TOKEN=your_instagram_access_token_here
+# 說明：Instagram Basic Display API的訪問令牌，用於獲取Instagram媒體內容
+
+## OpenAI API 配置 (用於文字改寫)
+OPENAI_API_KEY=your_openai_api_key_here
+# 說明：OpenAI GPT-4 API密鑰，用於智能改寫影片標題和腳本
+
+## AssemblyAI API 配置 (用於語音轉文字)
+ASSEMBLYAI_API_KEY=your_assemblyai_api_key_here
+# 說明：AssemblyAI API密鑰，支援多語言語音轉文字功能
+
+## D-ID API 配置 (用於AI影片生成)
+DID_API_KEY=your_did_api_key_here
+# 說明：D-ID API密鑰，用於生成AI說話人影片
+
+## Google Drive 配置
+GOOGLE_DRIVE_FOLDER_ID=your_google_drive_folder_id_here
+# 說明：Google Drive資料夾ID，用於存儲生成的影片檔案
+
+## Google Sheets 配置
+GOOGLE_SHEETS_ID=your_google_sheets_id_here
+# 說明：Google Sheets文件ID，用於記錄處理日誌
+
+## 可選：其他影片生成服務
+RUNWAY_API_KEY=your_runway_api_key_here
+SYNTHESIA_API_KEY=your_synthesia_api_key_here
+# 說明：可選的影片生成服務，作為D-ID的替代方案

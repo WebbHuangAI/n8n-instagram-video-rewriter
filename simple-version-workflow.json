@@ -1,0 +1,170 @@
+{
+  "name": "Instagram Video Rewriter - Simple Version",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://httpbin.org/post",
+        "options": {
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        },
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "instagram_url",
+              "value": "={{ $json.instagram_url }}"
+            }
+          ]
+        }
+      },
+      "id": "manual-trigger",
+      "name": "Manual Instagram URL Input",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 簡化版：直接處理單一Instagram URL\nconst inputData = $input.first().json;\nconst instagramUrl = inputData.instagram_url;\n\n// 模擬提取影片資訊（實際應用中需要使用Instagram API）\nconst videoData = {\n  video_id: 'demo_' + Date.now(),\n  video_url: 'https://example.com/demo.mp4',\n  permalink: instagramUrl,\n  caption: '這是一個示範影片，展示如何使用AI技術改善內容創作流程！🚀 #AI #科技 #創新',\n  like_count: 1250,\n  comments_count: 89,\n  timestamp: new Date().toISOString()\n};\n\nreturn [{ json: videoData }];"
+      },
+      "id": "process-url",
+      "name": "Process Instagram URL",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "options": {
+          "headers": {
+            "Authorization": "Bearer {{ $env.OPENAI_API_KEY }}",
+            "Content-Type": "application/json"
+          }
+        },
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "model",
+              "value": "gpt-3.5-turbo"
+            },
+            {
+              "name": "messages",
+              "value": "=[\n  {\n    \"role\": \"system\",\n    \"content\": \"你是文案改寫專家。請保持原意但用不同方式表達。\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"改寫這段文字：{{ $json.caption }}\"\n  }\n]"
+            },
+            {
+              "name": "max_tokens",
+              "value": "300"
+            }
+          ]
+        }
+      },
+      "id": "rewrite-text",
+      "name": "Rewrite with ChatGPT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 整理改寫結果\nconst originalData = $input.first().json;\nconst aiResponse = $input.last().json;\n\nconst result = {\n  processing_time: new Date().toISOString(),\n  original_caption: originalData.caption,\n  rewritten_caption: aiResponse.choices[0].message.content,\n  video_id: originalData.video_id,\n  permalink: originalData.permalink,\n  engagement: {\n    likes: originalData.like_count,\n    comments: originalData.comments_count\n  },\n  status: 'completed'\n};\n\nreturn [{ json: result }];"
+      },
+      "id": "format-result",
+      "name": "Format Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEETS_ID }}",
+          "mode": "id"
+        },
+        "sheetName": "Simple_Processing_Log",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "處理時間": "={{ $json.processing_time }}",
+            "影片ID": "={{ $json.video_id }}",
+            "Instagram連結": "={{ $json.permalink }}",
+            "原始文案": "={{ $json.original_caption }}",
+            "改寫文案": "={{ $json.rewritten_caption }}",
+            "按讚數": "={{ $json.engagement.likes }}",
+            "留言數": "={{ $json.engagement.comments }}",
+            "狀態": "={{ $json.status }}"
+          }
+        }
+      },
+      "id": "save-to-sheets",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.1,
+      "position": [1120, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google_sheets_credentials",
+          "name": "Google Sheets Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Instagram URL Input": {
+      "main": [
+        [
+          {
+            "node": "Process Instagram URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Instagram URL": {
+      "main": [
+        [
+          {
+            "node": "Rewrite with ChatGPT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rewrite with ChatGPT": {
+      "main": [
+        [
+          {
+            "node": "Format Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Results": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Asia/Taipei"
+  },
+  "tags": ["instagram", "simple", "beginner-friendly"],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
